@@ -1,0 +1,28 @@
+{
+    "name": "samanvay",
+    "version": "1.0.0",
+    "description": "Real-time interoperability engine prototype",
+    "main": "index.js",
+    "scripts": {
+        "sws": "node sws/server.js",
+        "dept1": "node dept1/server.js",
+        "dept2": "node dept2/server.js",
+        "dept3": "node dept3/server.js",
+        "dept4": "node dept4/server.js",
+        "dept5": "node dept5/server.js",
+        "sync": "node sync-engine/server.js",
+        "start": "npm run sync"
+    },
+    "dependencies": {
+        "axios": "^1.16.0",
+        "bull": "^4.16.5",
+        "cors": "^2.8.6",
+        "express": "^4.22.1",
+        "ioredis": "^5.10.1",
+        "jsonwebtoken": "^9.0.3",
+        "mongoose": "^9.6.1",
+        "string-similarity": "^4.0.4",
+        "twilio": "^6.0.0",
+        "uuid": "^9.0.1"
+    }
+}

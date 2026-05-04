@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Samanvay — Bi-Directional Interoperability Engine using UBID for real-time data sync across government systems">
+    <title>Samanvay — Interoperability Engine</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .topology-container {
+            height: 300px;
+            display: grid;
+            place-items: center;
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+        .topo-link {
+            stroke: var(--border);
+            stroke-width: 1;
+            stroke-dasharray: 4;
+        }
+        .topo-node circle {
+            filter: drop-shadow(0 0 5px rgba(99,102,241,0.2));
+            transition: all 0.3s ease;
+        }
+        .topo-pulse {
+            filter: drop-shadow(0 0 8px var(--accent-indigo));
+            opacity: 0;
+        }
+        .pulse-active {
+            opacity: 1 !important;
+        }
+        .link-active {
+            stroke: var(--accent-indigo);
+            stroke-width: 2;
+            stroke-dasharray: 0;
+        }
+        @media (max-width: 768px) {
+            .topology-container { height: 200px; }
+        }
+    </style>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔄</text></svg>">
+    <script>
+        // 🔐 Security Gate
+        if (!localStorage.getItem('samanvay_token')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+
+<!-- Background Effects -->
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- Toast Container -->
+<div id="toast-container" class="toast-container"></div>
+
+<div class="app-container">
+
+    <!-- ─── Navbar ─── -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-brand">
+            <div class="brand-icon">
+                <img src="logo.png" alt="Samanvay Logo" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
+            </div>
+            <div class="brand-text">
+                <h1>Samanvay</h1>
+            </div>
+        </div>
+        <div class="nav-status">
+            <button class="btn btn-ghost btn-sm" onclick="logout()" style="border:1px solid var(--accent-rose); color:var(--accent-rose);">🔒 Logout</button>
+        </div>
+    </nav>
+
+    <!-- ─── Hero ─── -->
+    <section class="hero" id="hero">
+        <h2>Bi-Directional <span class="gradient-text">Interoperability</span> Engine</h2>
+    </section>
+
+    <!-- ─── Stats ─── -->
+    <div class="stats-row" id="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value" id="stat-records">0</div>
+            <div class="stat-label">Unique UBIDs</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-value" id="stat-syncs">0</div>
+            <div class="stat-label">Syncs Done</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🌐</div>
+            <div class="stat-value" id="stat-nodes">6</div>
+            <div class="stat-label">Active Nodes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="stat-conflicts" style="font-size: 20px;">Syncs Done</div>
+            <div class="stat-label">Conflicts</div>
+        </div>
+    </div>
+
+    <!-- ─── Architecture ─── -->
+    <section class="arch-section" id="architecture">
+        <div class="section-header">
+            <div class="icon" style="background:rgba(99,102,241,0.15);color:var(--accent-indigo);">🏗</div>
+            <h3>System Architecture — SWS ↔ 5 Departments</h3>
+        </div>
+        <div class="arch-diagram">
+            <div class="arch-node sws">
+                <div class="node-icon">🏛️</div>
+                <div class="node-name">SWS</div>
+            </div>
+            <div class="arch-arrow">⇄</div>
+            <div class="arch-node sync">
+                <div class="node-icon">⚙️</div>
+                <div class="node-name">Sync Engine</div>
+            </div>
+            <div class="arch-arrow">⇄</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;gap:10px;">
+                    <div class="arch-node dept">
+                        <div class="node-icon">🏢</div>
+                        <div class="node-name">Dept-1</div>
+                    </div>
+                    <div class="arch-node dept">
+                        <div class="node-icon">🏢</div>
+                        <div class="node-name">Dept-2</div>
+                    </div>
+                    <div class="arch-node dept">
+                        <div class="node-icon">🏢</div>
+                        <div class="node-name">Dept-3</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:center;">
+                    <div class="arch-node dept">
+                        <div class="node-icon">🏢</div>
+                        <div class="node-name">Dept-4</div>
+                    </div>
+                    <div class="arch-node dept">
+                        <div class="node-icon">🏢</div>
+                        <div class="node-name">Dept-5</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Main Grid ─── -->
+    <div class="main-grid" id="main-grid">
+
+        <!-- Send Update Card -->
+        <div class="card" id="send-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="emoji">📤</span>
+                    <h3>Push Update</h3>
+                </div>
+            </div>
+            <div class="form-group">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <label class="form-label" for="ubid">UBID (Universal Business ID)</label>
+                    <span id="ubid-status" class="ubid-status"></span>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <input class="form-input" id="ubid" placeholder="e.g. IND-HYD-ABC-000123" autocomplete="off" oninput="validateUBID()" style="flex:1;">
+                    <button class="btn btn-generate" id="btn-generate" onclick="generateUBID()" type="button">⚡ Generate</button>
+                </div>
+                <div class="ubid-hint">Format: AAA-AAA-AAA-000000 (e.g. IND-HYD-ABC-000123)</div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="name">Entity Name</label>
+                <input class="form-input" id="name" placeholder="e.g. ABC Pvt Ltd" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="address">Address / Location</label>
+                <input class="form-input" id="address" placeholder="e.g. Hyderabad" autocomplete="off">
+            </div>
+            <div class="form-label" style="margin-bottom:8px;">Send to System</div>
+            <div class="btn-group">
+                <button class="btn btn-sws"   id="btn-send-sws"   onclick="sendUpdate('SWS')">🏛️ SWS</button>
+                <button class="btn btn-dept1" id="btn-send-dept1" onclick="sendUpdate('DEPT1')">Dept-1</button>
+                <button class="btn btn-dept2" id="btn-send-dept2" onclick="sendUpdate('DEPT2')">Dept-2</button>
+                <button class="btn btn-dept3" id="btn-send-dept3" onclick="sendUpdate('DEPT3')">Dept-3</button>
+                <button class="btn btn-dept4" id="btn-send-dept4" onclick="sendUpdate('DEPT4')">Dept-4</button>
+                <button class="btn btn-dept5" id="btn-send-dept5" onclick="sendUpdate('DEPT5')">Dept-5</button>
+            </div>
+        </div>
+
+        <!-- Data View Card -->
+        <div class="card" id="data-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="emoji">📊</span>
+                    <h3>Live Data View</h3>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-ghost btn-sm" id="btn-auto-cycle" onclick="toggleAutoCycle()">▶ Auto Cycle</button>
+                    <button class="btn btn-ghost btn-sm" onclick="shiftTab(-1)">← Prev</button>
+                    <button class="btn btn-ghost btn-sm" onclick="shiftTab(1)">Next →</button>
+                    <button class="btn btn-ghost" id="btn-refresh-data" onclick="loadAllData()">↻ Refresh</button>
+                </div>
+            </div>
+            <div class="data-tabs-wrapper">
+                <div class="data-tabs" id="data-tabs">
+                <button class="data-tab active" data-tab="sws"   onclick="switchTab('sws')">🏛️ SWS</button>
+                <button class="data-tab" data-tab="dept1" onclick="switchTab('dept1')">D-1</button>
+                <button class="data-tab" data-tab="dept2" onclick="switchTab('dept2')">D-2</button>
+                <button class="data-tab" data-tab="dept3" onclick="switchTab('dept3')">D-3</button>
+                <button class="data-tab" data-tab="dept4" onclick="switchTab('dept4')">D-4</button>
+                <button class="data-tab" data-tab="dept5" onclick="switchTab('dept5')">D-5</button>
+            </div>
+        </div>
+            <pre class="data-panel" id="data-display">// Loading data...</pre>
+        </div>
+
+        <!-- Conflict Resolution Center -->
+        <div class="card card-full" id="conflict-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="emoji">🛡️</span>
+                    <h3>Conflict Resolution Center</h3>
+                </div>
+                <div class="card-actions">
+                    <span class="badge badge-sent">Schema v2.1</span>
+                </div>
+            </div>
+            <div class="conflict-placeholder" id="conflict-list">
+                <p style="text-align:center;color:var(--text-muted);padding:20px;">No active data conflicts detected. System state is consistent.</p>
+            </div>
+        </div>
+
+        <!-- Audit Logs Card (Full Width) -->
+        <div class="card card-full" id="audit-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="emoji">📜</span>
+                    <h3>Audit Trail</h3>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-ghost" id="btn-refresh-audit" onclick="loadAudit()">↻ Refresh</button>
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="audit-table" id="audit-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Source / Target</th>
+                            <th>Details</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="audit-body">
+                        <tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Feature Pills ─── -->
+    <div class="features-row" id="features">
+        <div class="feature-pill"><span class="fp-icon">🔄</span> Bi-Directional Sync</div>
+        <div class="feature-pill"><span class="fp-icon">🆔</span> UBID Identifier</div>
+        <div class="feature-pill"><span class="fp-icon">🔀</span> Schema Translation</div>
+        <div class="feature-pill"><span class="fp-icon">⚔️</span> Conflict Resolution</div>
+        <div class="feature-pill"><span class="fp-icon">🛡️</span> Idempotency</div>
+        <div class="feature-pill"><span class="fp-icon">📜</span> Full Audit Log</div>
+        <div class="feature-pill"><span class="fp-icon">🏢</span> 5 Departments</div>
+    </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

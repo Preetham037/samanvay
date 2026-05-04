@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+
+  sync-engine:
+    build: .
+    command: node sync-engine/server.js
+    ports:
+      - "6060:6060"
+    depends_on:
+      - mongodb
+      - redis
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+
+  sws:
+    build: .
+    command: node sws/server.js
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mongodb
+
+  dept1:
+    build: .
+    command: node dept1/server.js
+    ports:
+      - "4001:4001"
+    depends_on:
+      - mongodb
+
+  dept2:
+    build: .
+    command: node dept2/server.js
+    ports:
+      - "4002:4002"
+    depends_on:
+      - mongodb
+
+  dept3:
+    build: .
+    command: node dept3/server.js
+    ports:
+      - "4003:4003"
+    depends_on:
+      - mongodb
+
+  dept4:
+    build: .
+    command: node dept4/server.js
+    ports:
+      - "4004:4004"
+    depends_on:
+      - mongodb
+
+  dept5:
+    build: .
+    command: node dept5/server.js
+    ports:
+      - "4005:4005"
+    depends_on:
+      - mongodb
+
+  frontend:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: npx serve frontend
+    ports:
+      - "3000:3000"

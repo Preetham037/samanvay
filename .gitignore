@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+.env
+dist/
+build/
+*.log
+
+# 🚨 IMPORTANT: If you want to hide your Twilio keys from the public, 
+# you should move them to a .env file. For now, I am excluding log files
+# and standard noise.

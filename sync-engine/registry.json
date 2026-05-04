@@ -1,0 +1,26 @@
+{
+    "SWS": {
+        "url": "http://localhost:4000",
+        "schema": "sws"
+    },
+    "DEPT1": {
+        "url": "http://localhost:4001",
+        "schema": "dept1"
+    },
+    "DEPT2": {
+        "url": "http://localhost:4002",
+        "schema": "dept2"
+    },
+    "DEPT3": {
+        "url": "http://localhost:4003",
+        "schema": "dept3"
+    },
+    "DEPT4": {
+        "url": "http://localhost:4004",
+        "schema": "dept4"
+    },
+    "DEPT5": {
+        "url": "http://localhost:4005",
+        "schema": "dept5"
+    }
+}
